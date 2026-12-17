@@ -1,0 +1,33 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net' }
+        mavenCentral()
+    }
+    dependencies {
+        if (!project.hasProperty('coreOnly')) classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.36'
+    }
+}
+apply plugin: 'java'
+version = '1.0.0'
+group = 'sunrise'
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+if (!hasProperty('coreOnly')) {
+    apply plugin: 'net.minecraftforge.gradle'
+    minecraft {
+        mappings channel: 'official', version: '1.20.1'
+    }
+    sourceSets.main.java.srcDir 'src/forge/java'
+    dependencies { minecraft 'net.minecraftforge:forge:1.20.1-47.4.0' }
+    jar.finalizedBy 'reobfJar'
+} else {
+    jar.enabled = false
+}
+tasks.register('verifyCore', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'sunrise.Checks'
+    enableAssertions = true
+}
+check.dependsOn verifyCore
