@@ -23,7 +23,7 @@
 1. 서버를 종료하고 월드와 설정을 백업합니다. 기존 월드의 일수·달 위상과 `/gamerule doDaylightCycle`, `/gamerule doSeasonCycle` 값을 기록합니다.
 2. Java 17과 Forge 1.20.1을 설치하고 양쪽의 `mods/`에 같은 Forge용 GlitchCore와 Serene Seasons를 넣습니다. 선택한 배포본의 필수 버전과 아래 연동 API를 먼저 확인합니다. 서버에 빌드한 `sunrise_time-1.0.0.jar`를 추가합니다.
 3. 최초 실행으로 생성되는 `config/sunrise_time/settings.properties`를 편집합니다. [주석 포함 예제](src/main/resources/settings.properties)의 좌표와 기간은 임의 예시입니다. 실제 정동진 관측점의 위도·경도와 출처를 운영자가 확정한 뒤 교체하세요. 기본값은 비활성입니다.
-4. 자료를 준비하고 `validate`와 `forecast`로 확인한 뒤 `enabled=true`로 변경하고 `/sunrisetime reload`를 실행합니다. 기간은 KST 기준 양 끝 날짜를 포함하며 최대 366일입니다. 기간 밖에서는 원래 규칙을 사용합니다.
+4. [API 설정 안내](#api-인증키-발급과-서버-설정)에 따라 자료를 준비하고 `validate`와 `forecast`로 확인한 뒤 `enabled=true`로 변경하고 `/sunrisetime reload`를 실행합니다. 기간은 KST 기준 양 끝 날짜를 포함하며 최대 366일입니다. 기간 밖에서는 원래 규칙을 사용합니다.
 
 ```properties
 enabled=false
@@ -58,9 +58,56 @@ first=WINTER
 
 한 계절의 절반을 지났을 때 4일에서 7일로 바꾸면 다음 계절까지 3일 12시간이 남습니다. 한 계절은 초·중·후반으로 균등하게 나뉩니다. 길이와 보정 기준은 월드 루트의 `sunrise_time.properties`에 저장합니다. 재시작·무인 시간까지 현실 경과 시간에 포함합니다. 서버 시계를 정확히 유지하세요.
 
+## API 인증키 발급과 서버 설정
+
+**공식 자료를 새로 받을 때만 인증키가 필요합니다.** 서버를 켜면 기존 캐시와 수동 자료를 읽습니다. 새 기간의 자료는 관리자가 직접 `prefetch`로 요청해야 합니다.
+
+### 1. 인증키 발급
+
+1. [공공데이터포털의 한국천문연구원 출몰시각 정보](https://www.data.go.kr/data/15012688/openapi.do)에 로그인하고 **활용신청**을 누릅니다.
+2. 활용 목적을 입력하고 신청합니다. 승인 후 마이페이지에서 해당 서비스의 인증키를 확인합니다.
+3. 인코딩과 디코딩 키가 함께 표시되면 **디코딩(Decoding)** 키를 복사합니다. 모드가 요청할 때 한 번 인코딩합니다.
+
+### 2. 서버에 인증키 등록
+
+서버를 정상 종료하고 아래에서 실행 환경에 맞는 방법 하나를 사용하세요. 키는 서버에만 등록합니다. 채팅, 설정 파일, 시작 스크립트, Git 저장소에 키를 적지 마세요. **환경변수 변경은 서버를 다시 시작해야 적용됩니다.** 게임의 `reload`로는 반영되지 않습니다.
+
+- **Windows** — 시작 메뉴에서 ‘계정의 환경 변수 편집’을 검색합니다. 서버 실행 계정의 사용자 변수에서 ‘새로 만들기’를 누르고 이름에 `KASI_SERVICE_KEY`, 값에 디코딩 키를 입력합니다. 확인을 누른 뒤 새 명령 프롬프트에서 서버 폴더로 이동해 `run.bat`을 실행합니다.
+- **호스팅 관리 패널** — 서버의 비밀 변수 설정에 `KASI_SERVICE_KEY`를 추가하고 저장한 뒤 서버를 재시작합니다.
+- **Linux (Bash)** — 서버 폴더에서 아래 명령을 실행하고 입력 안내가 나오면 키를 붙여넣고 Enter를 누릅니다. 입력 내용은 화면에 표시되지 않습니다. 이 방법은 이번 실행에만 적용됩니다.
+
+```bash
+read -rsp '인증키 입력: ' KASI_SERVICE_KEY
+echo
+KASI_SERVICE_KEY="$KASI_SERVICE_KEY" bash run.sh nogui
+unset KASI_SERVICE_KEY
+```
+
+### 3. 운영 기간 자료 받기
+
+예를 들어 2026년 12월부터 2027년 1월까지 운영한다면 `config/sunrise_time/settings.properties`에서 관측 좌표를 확인하고 `from=2026-12-01`, `to=2027-01-31`로 설정합니다. 자료 준비 중에는 `enabled=false`로 두어도 됩니다.
+
+게임에서 아래 명령을 한 줄씩 실행합니다. 서버 콘솔에서는 첫 글자 `/`를 빼세요. **먼저 설정을 다시 읽고 완료 메시지가 뜨면 자료를 요청합니다.**
+
+```text
+/sunrisetime reload
+/sunrisetime prefetch 2026-12-01 2027-01-31
+```
+
+전날 일몰과 다음 날 일출까지 계산할 수 있도록 2026년 11월 30일부터 2027년 2월 1일까지 조회합니다. 작업이 끝나면 다음 명령으로 확인합니다.
+
+```text
+/sunrisetime validate
+/sunrisetime forecast 2027-01-01
+```
+
+- `누락 없음`이 표시되고 새해 일출·일몰 시각 옆에 `KASI`가 있는지 확인합니다. `MANUAL`은 수동 자료, `TEST`는 가상 자료입니다. 누락 검사에는 두 자료도 포함됩니다.
+- `KASI_SERVICE_KEY` 오류가 나오면 서버 실행 계정과 환경변수 이름을 확인하고 재시작합니다. 조회 실패가 계속되면 승인 상태, 키 종류, 호출 한도, 관측지와 아래 장애 대응 항목을 확인하세요.
+- 준비가 끝나면 `enabled=true`로 바꾸고 `/sunrisetime reload` 완료 후 `/sunrisetime status`를 확인합니다. 설정한 운영 기간 안에서만 동기화됩니다.
+
 ## 일출 자료와 장애 대응
 
-[공공데이터포털](https://www.data.go.kr/data/15012688/openapi.do)에서 한국천문연구원 출몰시각 정보의 좌표 기반 서비스를 검색해 활용 신청합니다. 이 서비스는 자료 제공처입니다. 포털에 표시된 개발계정 신청 가능 트래픽은 10,000건입니다. 승인된 한도를 확인하세요. [공식 활용 가이드 v1.2](https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000002694817&fileDetailSn=1)는 좌표에 가까운 지역이 반환된다고 설명합니다. 응답 location이 정동진과 정확히 일치하지 않으면 저장하지 않습니다. 정동진이 제공되지 않으면 관측지를 확인한 수동 자료가 필요합니다. 실제 키를 사용한 조회는 미검증입니다.
+공공데이터포털에 표시된 개발계정 신청 가능 트래픽은 10,000건입니다. 승인된 한도를 확인하세요. [공식 활용 가이드 v1.2](https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000002694817&fileDetailSn=1)는 좌표에 가까운 지역이 반환된다고 설명합니다. 응답 location이 정동진과 정확히 일치하지 않으면 저장하지 않습니다. 정동진이 제공되지 않으면 관측지를 확인한 수동 자료가 필요합니다. 실제 키를 사용한 조회는 미검증입니다.
 
 - 구현은 HTTPS `B090041/openapi/service/RiseSetInfoService/getLCRiseSetInfo`에 `locdate=yyyyMMdd`, 십진도 `latitude`·`longitude`, `dnYn=Y`, `ServiceKey`를 전송합니다. KST HHmmss 또는 HHmm 형식의 sunrise·sunset, 날짜 일치, XML 결과 코드 00과 단일 항목을 요구합니다. 서버 환경변수 `KASI_SERVICE_KEY`에 디코딩된 키를 넣고 서버를 시작하세요. 키를 명령어·저장소에 적거나 HTTP 디버그 로그를 켜지 마세요.
 - 연결 제한 5초, 요청 제한 12초, 실패 시 한 번 재시도합니다. 중복 작업을 막고 정상 캐시를 재사용합니다. `config/sunrise_time/cache/위도,경도/날짜.csv`에 검증 후 원자적으로 저장합니다. 조회 후 키 없이 오프라인 운영할 수 있습니다.
