@@ -2,6 +2,8 @@
 
 정동진의 일출을 친구들과 같은 시각에 보기 위한 Minecraft 1.20.1 서버 모드입니다. 서버의 한국 표준시(KST)에 맞춰 오버월드 하늘과 계절을 계산합니다. 한 계절은 기본 현실 4일이며 관리자가 게임에서 변경할 수 있습니다.
 
+> **AI 사용 안내** — 이 모드의 소스 코드와 테스트 코드 작성, 서버 테스트 및 문서 작성에 OpenAI Codex를 사용했습니다.
+
 | 구분 | 프로젝트 GitHub | 용도와 설치 위치 | 대상 버전과 근거 | 공식 다운로드 |
 |---|---|---|---|---|
 | 직접 필수 | [Minecraft Forge](https://github.com/MinecraftForge/MinecraftForge) | 모드 로더, 서버와 클라이언트 | [1.20.1 소스](https://github.com/MinecraftForge/MinecraftForge/tree/1.20.1), 빌드 대상 47.4.0 | [Forge](https://files.minecraftforge.net/net/minecraftforge/forge/index_1.20.1.html) |
