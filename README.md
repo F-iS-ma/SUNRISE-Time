@@ -23,7 +23,7 @@
 ## 설치와 운영 준비
 
 1. 서버를 종료하고 월드와 설정을 백업합니다. 기존 월드의 일수·달 위상과 `/gamerule doDaylightCycle`, `/gamerule doSeasonCycle` 값을 기록합니다.
-2. Java 17과 Forge 1.20.1을 설치하고 양쪽의 `mods/`에 같은 Forge용 GlitchCore와 Serene Seasons를 넣습니다. 선택한 배포본의 필수 버전과 아래 연동 API를 먼저 확인합니다. 서버에 빌드한 `sunrise_time-1.0.0.jar`를 추가합니다.
+2. Java 17과 Forge 1.20.1을 설치하고 양쪽의 `mods/`에 같은 Forge용 GlitchCore와 Serene Seasons를 넣습니다. 선택한 배포본의 필수 버전과 아래 연동 API를 먼저 확인합니다. 서버의 `mods/`에 [sunrise_time-1.0.1.jar](https://github.com/F-iS-ma/SUNRISE-Time/raw/refs/heads/main/dist/sunrise_time-1.0.1.jar)를 넣고 이전 버전 JAR은 제거합니다.
 3. 최초 실행으로 생성되는 `config/sunrise_time/settings.properties`를 편집합니다. [주석 포함 예제](src/main/resources/settings.properties)의 좌표와 기간은 임의 예시입니다. 실제 강릉 관측점의 위도·경도와 출처를 운영자가 확정한 뒤 교체하세요. 기본값은 비활성입니다. 기존 설치에서는 설정 파일이 자동 교체되지 않으므로 강릉 좌표로 변경한 뒤 해당 좌표의 일출·일몰 자료를 다시 확보하세요.
 4. [API 설정 안내](#api-인증키-발급과-서버-설정)에 따라 자료를 준비하고 `validate`와 `forecast`로 확인한 뒤 `enabled=true`로 변경하고 `/sunrisetime reload`를 실행합니다. 기간은 KST 기준 양 끝 날짜를 포함하며 최대 366일입니다. 기간 밖에서는 원래 규칙을 사용합니다.
 
@@ -137,7 +137,7 @@ JDK 17에서 저장소 루트 기준으로 실행합니다. Windows에서는 gra
 ./gradlew clean build
 ```
 
-첫 명령은 Forge 없이 [검증 코드](src/test/java/sunrise/Checks.java)를 실행합니다. 두 번째는 ForgeGradle과 Minecraft 다운로드가 필요하며 성공 시 `build/libs/sunrise_time-1.0.0.jar`를 생성합니다. [자동 빌드](.github/workflows/build.yml)는 성공 시 산출물을 보관합니다.
+첫 명령은 Forge 없이 [검증 코드](src/test/java/sunrise/Checks.java)를 실행합니다. 두 번째는 ForgeGradle과 Minecraft 다운로드가 필요하며 성공 시 `build/libs/sunrise_time-1.0.1.jar`를 생성합니다. [자동 빌드](.github/workflows/build.yml)는 성공 시 산출물을 보관합니다.
 
 - Java 17에서 가상 2027년 1월 1일 KST 07:40 목표 틱 도달 계산 오차 0ms. API 관측값이나 화면 측정치가 아닙니다. 자정·연말·윤일·일출·일몰·한낮, 첫 계절 4종과 각 121개 경계, 주기 변경과 저장 복원, 키 누락·통신 실패 모의·캐시 손상·좌표 변경을 검사합니다.
 - Forge 47.4.0 전용 서버에서 TEST 자료로 기본 4일 → 7일 → 정상 종료 → 재시작 후 7일과 다음 전환 시각 유지 → 4일 복원을 확인했습니다. 잘못된 intervalTicks와 0일 거부, 키 누락 처리, /season get 초겨울·초봄 일치, 두 규칙의 원래 true 및 false 복구도 확인했습니다.
