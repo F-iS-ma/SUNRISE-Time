@@ -1,6 +1,6 @@
 # SUNRISE Time
 
-정동진의 일출을 친구들과 같은 시각에 보기 위한 Minecraft 1.20.1 서버 모드입니다. 서버의 한국 표준시(KST)에 맞춰 오버월드 하늘과 계절을 계산합니다. 한 계절은 기본 현실 4일이며 관리자가 게임에서 변경할 수 있습니다.
+강릉의 일출을 친구들과 같은 시각에 보기 위한 Minecraft 1.20.1 서버 모드입니다. 서버의 한국 표준시(KST)에 맞춰 오버월드 하늘과 계절을 계산합니다. 한 계절은 기본 현실 4일이며 관리자가 게임에서 변경할 수 있습니다.
 
 > **AI 사용 안내** — 이 모드의 소스 코드와 테스트 코드 작성, 서버 테스트 및 문서 작성에 OpenAI Codex를 사용했습니다.
 
@@ -24,13 +24,13 @@
 
 1. 서버를 종료하고 월드와 설정을 백업합니다. 기존 월드의 일수·달 위상과 `/gamerule doDaylightCycle`, `/gamerule doSeasonCycle` 값을 기록합니다.
 2. Java 17과 Forge 1.20.1을 설치하고 양쪽의 `mods/`에 같은 Forge용 GlitchCore와 Serene Seasons를 넣습니다. 선택한 배포본의 필수 버전과 아래 연동 API를 먼저 확인합니다. 서버에 빌드한 `sunrise_time-1.0.0.jar`를 추가합니다.
-3. 최초 실행으로 생성되는 `config/sunrise_time/settings.properties`를 편집합니다. [주석 포함 예제](src/main/resources/settings.properties)의 좌표와 기간은 임의 예시입니다. 실제 정동진 관측점의 위도·경도와 출처를 운영자가 확정한 뒤 교체하세요. 기본값은 비활성입니다.
+3. 최초 실행으로 생성되는 `config/sunrise_time/settings.properties`를 편집합니다. [주석 포함 예제](src/main/resources/settings.properties)의 좌표와 기간은 임의 예시입니다. 실제 강릉 관측점의 위도·경도와 출처를 운영자가 확정한 뒤 교체하세요. 기본값은 비활성입니다. 기존 설치에서는 설정 파일이 자동 교체되지 않으므로 강릉 좌표로 변경한 뒤 해당 좌표의 일출·일몰 자료를 다시 확보하세요.
 4. [API 설정 안내](#api-인증키-발급과-서버-설정)에 따라 자료를 준비하고 `validate`와 `forecast`로 확인한 뒤 `enabled=true`로 변경하고 `/sunrisetime reload`를 실행합니다. 기간은 KST 기준 양 끝 날짜를 포함하며 최대 366일입니다. 기간 밖에서는 원래 규칙을 사용합니다.
 
 ```properties
 enabled=false
-latitude=37.69
-longitude=129.04
+latitude=37.75
+longitude=128.9
 from=2026-12-31
 to=2027-01-02
 riseOffset=-785
@@ -109,7 +109,7 @@ unset KASI_SERVICE_KEY
 
 ## 일출 자료와 장애 대응
 
-공공데이터포털에 표시된 개발계정 신청 가능 트래픽은 10,000건입니다. 승인된 한도를 확인하세요. [공식 활용 가이드 v1.2](https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000002694817&fileDetailSn=1)는 좌표에 가까운 지역이 반환된다고 설명합니다. 응답 location이 정동진과 정확히 일치하지 않으면 저장하지 않습니다. 정동진이 제공되지 않으면 관측지를 확인한 수동 자료가 필요합니다. 실제 키를 사용한 조회는 미검증입니다.
+공공데이터포털에 표시된 개발계정 신청 가능 트래픽은 10,000건입니다. 승인된 한도를 확인하세요. [공식 활용 가이드 v1.2](https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=FILE_000000002694817&fileDetailSn=1)는 좌표에 가까운 지역이 반환된다고 설명합니다. 응답 location이 강릉과 정확히 일치하지 않으면 저장하지 않습니다. 강릉이 제공되지 않으면 관측지를 확인한 수동 자료가 필요합니다. 실제 키를 사용한 조회는 미검증입니다.
 
 - 구현은 HTTPS `B090041/openapi/service/RiseSetInfoService/getLCRiseSetInfo`에 `locdate=yyyyMMdd`, 십진도 `latitude`·`longitude`, `dnYn=Y`, `ServiceKey`를 전송합니다. KST HHmmss 또는 HHmm 형식의 sunrise·sunset, 날짜 일치, XML 결과 코드 00과 단일 항목을 요구합니다. 서버 환경변수 `KASI_SERVICE_KEY`에 디코딩된 키를 넣고 서버를 시작하세요. 키를 명령어·저장소에 적거나 HTTP 디버그 로그를 켜지 마세요.
 - 연결 제한 5초, 요청 제한 12초, 실패 시 한 번 재시도합니다. 중복 작업을 막고 정상 캐시를 재사용합니다. `config/sunrise_time/cache/위도,경도/날짜.csv`에 검증 후 원자적으로 저장합니다. 조회 후 키 없이 오프라인 운영할 수 있습니다.

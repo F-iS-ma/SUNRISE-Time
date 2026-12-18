@@ -72,7 +72,7 @@ public final class Checks {
     }
 
     static byte[] xml(LocalDate d) {
-        return ("<response><resultCode>00</resultCode><item><location>정동진</location><locdate>"+d.toString().replace("-","")
+        return ("<response><resultCode>00</resultCode><item><location>강릉</location><locdate>"+d.toString().replace("-","")
                 +"</locdate><sunrise> 074003</sunrise><sunset>1710</sunset></item></response>").getBytes();
     }
 
@@ -89,7 +89,7 @@ public final class Checks {
         assert restart.read(NEW_YEAR,NEW_YEAR).size()==3;
         assert restart.read(NEW_YEAR,NEW_YEAR).get(NEW_YEAR).rise().equals(LocalTime.of(7,40,3));
         assert restart.fill(NEW_YEAR,NEW_YEAR,d -> {throw new AssertionError();})==0;
-        assert new SolarStore(dir,"37.7,129.04").read(NEW_YEAR,NEW_YEAR).isEmpty();
+        assert new SolarStore(dir,"37.69,129.04").read(NEW_YEAR,NEW_YEAR).isEmpty();
         var path = dir.resolve("cache").resolve(db.coordinates()).resolve(NEW_YEAR+".csv");
         Files.writeString(path,"corrupt");
         Files.copy(Path.of("examples/manual.csv"),dir.resolve("manual.csv"));
@@ -100,7 +100,7 @@ public final class Checks {
             return xml(d.plusDays(1));
         })==1;
         assert calls.get()==2 && Files.readString(path).equals("corrupt");
-        for (String bad : List.of(new String(xml(NEW_YEAR)).replace("정동진","강릉"),"<error/>","<!DOCTYPE x><x/>",new String(xml(NEW_YEAR)).replace("0740","2560"),
+        for (String bad : List.of(new String(xml(NEW_YEAR)).replace("강릉","정동진"),"<error/>","<!DOCTYPE x><x/>",new String(xml(NEW_YEAR)).replace("0740","2560"),
                 new String(xml(NEW_YEAR)).replace(">00<",">30<"))) {
             try { SolarStore.decode(bad.getBytes(),NEW_YEAR); throw new AssertionError(); }
             catch (Exception expected) { }

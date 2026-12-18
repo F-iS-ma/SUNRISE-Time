@@ -112,7 +112,7 @@ public record SolarStore(Path folder, String coordinates) {
         var parser = factory.newDocumentBuilder();
         parser.setErrorHandler(new org.xml.sax.helpers.DefaultHandler());
         var root = parser.parse(new ByteArrayInputStream(xml)).getDocumentElement();
-        if (!"00".equals(field(root,"resultCode")) || !field(root,"location").equals("정동진") || root.getElementsByTagName("item").getLength()!=1
+        if (!"00".equals(field(root,"resultCode")) || !field(root,"location").equals("강릉") || root.getElementsByTagName("item").getLength()!=1
                 || !date.format(DateTimeFormatter.BASIC_ISO_DATE).equals(field(root,"locdate"))) throw new IOException();
         return new Sun(LocalTime.parse(field(root,"sunrise"),HHMM),
                 LocalTime.parse(field(root,"sunset"),HHMM),"KASI",Instant.now());

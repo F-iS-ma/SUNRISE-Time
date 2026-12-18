@@ -225,7 +225,7 @@ public final class Sunrise {
     private String report() {
         if (cfg == null) return status;
         var time = cfg.time();
-        String info = status+" "+ZonedDateTime.now(time.clock().withZone(KST))+" 정동진 "+cfg.store().coordinates()
+        String info = status+" "+ZonedDateTime.now(time.clock().withZone(KST))+" 강릉 "+cfg.store().coordinates()
                 +" "+forecast(time.today())+" dayTime="+server.overworld().getDayTime();
         info += " / " + period();
         if (!active) return info;
