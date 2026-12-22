@@ -1,0 +1,28 @@
+name: Attach release JAR
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '게시한 릴리스 태그 (예: v1.0.2)'
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Upload the JAR committed at the release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          jar="sunrise_time-${TAG#v}.jar"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/dist/$jar?ref=$TAG" > "$jar"
+          unzip -t "$jar"
+          sha256sum "$jar"
+          gh release upload "$TAG" "$jar" --repo "$GITHUB_REPOSITORY"
