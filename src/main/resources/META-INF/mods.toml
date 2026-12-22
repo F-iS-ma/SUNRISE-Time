@@ -3,7 +3,7 @@ loaderVersion="[47,48)"
 license="All Rights Reserved"
 [[mods]]
 modId="sunrise_time"
-version="1.0.1"
+version="1.0.2"
 displayName="SUNRISE Time"
 displayTest="IGNORE_SERVER_VERSION"
 description="KST sky and real-time seasons"

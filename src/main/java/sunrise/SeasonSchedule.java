@@ -5,7 +5,7 @@ import java.util.Properties;
 import static sunrise.Timeline.*;
 
 public record SeasonSchedule(Instant anchor, int days) {
-    public static final int DEFAULT_DAYS = 4;
+    public static final int DEFAULT_DAYS = 3;
     public SeasonSchedule {
         if (days < 1 || days > 365) throw new IllegalArgumentException("seasonDays");
     }

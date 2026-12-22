@@ -234,7 +234,7 @@ public final class Sunrise {
     }
 
     private String period() {
-        int daysPerSeason = Integer.parseInt(state.getProperty("seasonDays","4"));
+        int daysPerSeason = Integer.parseInt(state.getProperty("seasonDays",String.valueOf(SeasonSchedule.DEFAULT_DAYS)));
         return "한 계절 "+daysPerSeason+"일, 전체 "+(4*daysPerSeason)+"일";
     }
 

@@ -39,8 +39,8 @@ public final class Checks {
 
     static void seasons() {
         var standard = SeasonSchedule.read(new Properties(),START);
-        long SUB = Duration.ofHours(32).toMillis();
-        assert standard.days()==4;
+        long SUB = Duration.ofHours(24).toMillis();
+        assert standard.days()==3;
         for (var first : Season.values()) {
             for (int i=0;i<=120;i++) {
                 var now = START.plusMillis(SUB*i);
@@ -52,8 +52,8 @@ public final class Checks {
                 assert standard.phase(now.minusMillis(1),first).next().equals(now);
             }
         }
-        var change = START.plus(Duration.ofHours(144));
-        for (int length : new int[]{1,4,7,30,365}) {
+        var change = START.plus(Duration.ofHours(108));
+        for (int length : new int[]{1,3,4,7,30,365}) {
             var updated = standard.resize(change,length);
             var state = new Properties();
             updated.write(state);

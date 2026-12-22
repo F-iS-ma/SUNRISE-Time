@@ -17,5 +17,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: sunrise-time-forge-1.20.1
-          path: build/libs/sunrise_time-1.0.1.jar
+          path: build/libs/sunrise_time-1.0.2.jar
           if-no-files-found: error
